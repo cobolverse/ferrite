@@ -1,0 +1,10 @@
+{
+  "name": "ferrite",
+  "private": true,
+  "description": "Ferrite: an original factory-building game, drawn and run by COBOL on cob3d",
+  "type": "module",
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "engines": { "node": ">=20" },
+  "repository": "github:cobolverse/ferrite",
+  "license": "MIT"
+}

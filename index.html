@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ferrite · a factory game, run by COBOL</title>
+<meta name="description" content="An original factory-building game drawn and run by COBOL on cob3d: bore ore, fire it in kilns, belt it home, weave core memory on looms, and boot the first mainframe.">
+<meta name="theme-color" content="#0b0a08">
+<meta property="og:title" content="Ferrite">
+<meta property="og:description" content="Bore the ore, fire the beads, weave the planes, boot the mainframe. A factory game in COBOL.">
+<meta property="og:image" content="docs/card.jpg">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app/style.css">
+<link rel="preload" href="app/fonts/unbounded-700.woff2" as="font" type="font/woff2" crossorigin>
+<script type="module" src="app/main.js"></script>
+</head>
+<body>
+<div id="app" class="title-on">
+  <canvas id="screen" tabindex="0" aria-label="The works, drawn by COBOL"></canvas>
+  <div id="tip" hidden></div>
+
+  <header id="bar">
+    <div class="brand">FERRITE</div>
+    <div id="stock" aria-label="What the Machine Room holds"></div>
+    <div class="stat" id="power" title="Power made, and power the machines want"><span>Power</span><b>0 / 0</b><div class="meter"><div></div></div><i></i></div>
+    <button class="stat" id="study-button" title="Studies (T)"><span>Next study</span><b id="study-name">—</b><div class="meter"><div id="study-bar"></div></div></button>
+    <div class="stat" id="shift" title="Time into the shift"><span>Shift</span><b>0:00</b></div>
+    <div id="speed" role="group" aria-label="Speed">
+      <button data-speed="0" title="Pause (Space)" aria-label="Pause">❚❚</button>
+      <button data-speed="1" title="Speed 1×">1×</button>
+      <button data-speed="2" title="Speed 2× (F)">2×</button>
+      <button data-speed="4" title="Speed 4× (F)">4×</button>
+    </div>
+    <nav id="menus">
+      <button data-open="studies">Studies <kbd>T</kbd></button>
+      <button data-open="code" class="code-button">COBOL <kbd>C</kbd></button>
+      <button data-open="help" aria-label="How it works">?</button>
+      <button data-open="options" aria-label="Options">⋯</button>
+    </nav>
+  </header>
+
+  <aside id="guide" hidden></aside>
+  <aside id="side" hidden><div id="side-body"></div></aside>
+
+  <footer id="dock">
+    <div id="tool-hint"></div>
+    <div id="build" role="toolbar" aria-label="Build"></div>
+  </footer>
+
+  <div id="toast" aria-live="polite"></div>
+
+  <div id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="close" aria-label="Close">×</button><div id="modal-body"></div></div></div>
+
+  <section id="code" hidden>
+    <header><b>The COBOL</b><span id="code-what"></span><button class="close" id="code-close" aria-label="Close">×</button></header>
+    <nav id="tabs"></nav>
+    <div id="dials"></div>
+    <div id="src" class="editor"></div>
+    <footer><span id="said"></span><button id="revert">Put it back</button></footer>
+  </section>
+
+  <section id="title">
+    <div class="title-card">
+      <p class="over">An original factory game</p>
+      <h1>FERR<span class="i">I</span>TE</h1>
+      <p class="tag">Bore the ore. Fire the beads. Draw the wire. Weave the core planes, and boot the first mainframe in the basin.</p>
+      <div class="row">
+        <label>Ground <input id="seed" spellcheck="false" maxlength="24" aria-label="The ground's seed"></label>
+        <button id="reseed" class="small" title="Other ground" aria-label="Other ground">↻</button>
+      </div>
+      <div class="row go">
+        <button id="begin" class="big">Start the shift</button>
+        <button id="continue" class="big quiet" hidden>Go on at <span id="continue-when"></span></button>
+      </div>
+      <p class="small">Every machine, belt and tree is drawn by COBOL on <a href="https://github.com/cobolverse/cob3d">cob3d</a>, and the works themselves are two COBOL programs, RECIPES and PLANT, that you can <button id="title-code" class="link">read and change</button> while they run. The works behind this card are being built by the foreman. <a href="https://github.com/cobolverse/ferrite">Source</a>.</p>
+      <p id="gpu-name" class="small"></p>
+    </div>
+  </section>
+
+  <div id="loading"><div class="spin"></div><span id="loading-what">Reading the COBOL</span></div>
+  <div id="sorry" hidden></div>
+  <section id="end" hidden><div class="title-card"><p class="over">Initial Program Load</p><h1>THE MAINFRAME IS UP</h1><p id="end-text"></p><div class="row go"><button id="end-new" class="big">A new shift</button><button id="end-on" class="big quiet">Keep building</button></div></div></section>
+</div>
+</body>
+</html>
