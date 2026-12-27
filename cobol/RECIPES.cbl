@@ -207,10 +207,11 @@
            MOVE DYNAMO TO S-GIVES-1
            PERFORM ADD-THE-STUDY
       *    4 Forks: a belt that deals what it carries three ways.
+           MOVE 1 TO S-AFTER
            MOVE BEAD TO S-ITEM-1
-           MOVE 25 TO S-COST-1
+           MOVE 60 TO S-COST-1
            MOVE WIRE TO S-ITEM-2
-           MOVE 15 TO S-COST-2
+           MOVE 40 TO S-COST-2
            MOVE FORK TO S-GIVES-1
            PERFORM ADD-THE-STUDY
       *    5 Quick belts.

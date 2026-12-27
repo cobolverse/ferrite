@@ -66,11 +66,11 @@ kbd { font: 700 11px "Plex Mono", monospace; border: 1px solid #5a4a36; border-b
 #dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 10px 10px; background: linear-gradient(0deg, rgb(11 9 6 / .82), transparent); pointer-events: none; }
 #tool-hint { font-size: 12.5px; color: var(--dim); text-shadow: 0 1px 3px #000; text-align: center; }
 #build { display: flex; gap: 4px; pointer-events: auto; max-width: 100%; overflow-x: auto; padding: 2px; scrollbar-width: thin; }
-#build button { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 7px; align-items: center; text-align: left; padding: 6px 10px 6px 8px; min-width: 112px; background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+#build button { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 7px; align-items: center; text-align: left; padding: 6px 10px 6px 8px; min-width: 0; background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 #build button kbd { position: absolute; top: -6px; left: -3px; font-size: 10px; }
 #build button .icon { grid-row: 1 / span 2; }
 #build button b { font-size: 13.5px; line-height: 1.1; }
-#build button small { font: 400 10.5px "Plex Mono", monospace; color: var(--dim); white-space: nowrap; }
+#build button small { font: 400 10.5px "Plex Mono", monospace; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px; }
 #build button.locked { opacity: .45; }
 #build button.short small { color: var(--red); }
 

@@ -20,13 +20,15 @@ import { freeze, thaw, SAVE_KEY } from "./save.js";
 import { startSound, setSound, soundOn, sfx, startMusic, setMusic, hum } from "./sound.js";
 
 const $ = (s) => document.querySelector(s);
-const text = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.text(); };
+// A checkout on Windows can turn line ends into CR LF; a textarea only keeps LF, so keep LF throughout.
+const text = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return (await r.text()).replace(/\r\n/g, "\n"); };
 const loading = (what) => { $("#loading-what").textContent = what; };
 function sorry(message) { $("#sorry").textContent = message; $("#sorry").hidden = false; }
 const params = new URLSearchParams(location.search);
 const fmt = (n) => (Math.abs(n) >= 100 ? Math.round(n).toLocaleString("en-US") : (Math.round(n * 10) / 10).toString());
 const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 function toast(message, kind = "") { const d = document.createElement("div"); d.textContent = message; if (kind) d.className = kind; $("#toast").append(d); setTimeout(() => d.remove(), 4600); while ($("#toast").children.length > 4) $("#toast").firstChild.remove(); }
+const SHORT = { 5: "bead", 6: "wire", 7: "glass", 8: "plane", 9: "valve", 10: "board", 11: "module" };
 const itemName = (i, n = 1) => (n === 1 ? ITEMS[i]?.name.toLowerCase() : ITEMS[i]?.plural) ?? "?";
 const chip = (i, n, have = null) => `<span class="chip${have !== null && have < n ? " short" : ""}"><i style="background:${ITEMS[i].ui}"></i>${n} ${esc(itemName(i, n))}</span>`;
 const costText = (cost, s = null) => cost.map((c) => chip(c.item, c.count, s ? stockOf(s, c.item) : null)).join(" ");
@@ -318,6 +320,7 @@ function choose(tool) {
   sfx("click");
   buildBar();
 }
+const lockedName = (kind) => (state.book.studies.find((x) => x?.gives.includes(kind)) ?? state.book.studies[priceOf(state, kind).study])?.name ?? "later";
 function lockedWhy(kind) {
   const st = state.book.studies.find((x) => x?.gives.includes(kind)) ?? state.book.studies[priceOf(state, kind).study];
   return st ? `study ${st.name} first.` : "not yet.";
@@ -333,7 +336,7 @@ function buildBar() {
     if (k === "remove") { b.innerHTML = `<kbd>X</kbd><span class="icon i-remove"></span><b>Take up</b><small>gives back its cost</small>`; b.className = "remove"; }
     else {
       const m = MACHINES[k], p = priceOf(state, k), open = unlocked(state, k);
-      b.innerHTML = `<kbd>${m.hot}</kbd><span class="icon i-${m.key}"></span><b>${esc(m.name)}</b><small>${open ? p.cost.map((c) => `${c.count} ${esc(itemName(c.item, c.count))}`).join(" · ") : "🔒 " + esc(lockedWhy(k))}</small>`;
+      b.innerHTML = `<kbd>${m.hot}</kbd><span class="icon i-${m.key}"></span><b>${esc(m.name)}</b><small>${open ? p.cost.map((c) => `${c.count} ${SHORT[c.item] ?? esc(itemName(c.item, c.count))}`).join(" · ") : "🔒 " + esc(lockedName(k))}</small>`;
       b.classList.toggle("locked", !open);
       b.classList.toggle("short", open && !can(state, p.cost));
       b.title = m.what;
@@ -348,6 +351,7 @@ function buildBar() {
 function hud() {
   const s = state;
   if (!s) return;
+  if (ui.studied !== s.done.size) { ui.studied = s.done.size; buildBar(); }
   const per = perMinute(s);
   const show = [ITEM.BEAD, ITEM.WIRE, ITEM.GLASS, ITEM.CORE, ITEM.VALVE, ITEM.GATE, ITEM.MODULE, ITEM.MAGNETITE, ITEM.MALACHITE, ITEM.QUARTZ, ITEM.PEAT];
   $("#stock").innerHTML = show.filter((i) => i <= ITEM.WIRE || stockOf(s, i) > 0 || per[i] > 0 || s.delivered[i] > 0).map((i) =>
@@ -359,7 +363,7 @@ function hud() {
   $("#power i").textContent = short ? `machines at ${Math.round(p.share * 100)}%` : "enough";
   $("#shift b").textContent = clock(s.time);
   const next = nextStudy(s);
-  $("#study-name").textContent = next ? next.name : "All done";
+  $("#study-name").textContent = next ? next.name : s.over ? "The mainframe is up" : "All done";
   $("#study-bar").style.width = `${next ? Math.round(readiness(s, next) * 100) : 100}%`;
   $("#study-button").classList.toggle("ready", !!next && studyState(s, next.id) === "ready");
   for (const b of $("#build").children) {
@@ -369,6 +373,7 @@ function hud() {
 }
 const readiness = (s, st) => (st.cost.length ? st.cost.reduce((a, c) => a + Math.min(1, stockOf(s, c.item) / c.count), 0) / st.cost.length : 1);
 function nextStudy(s) {
+  if (s.over) return null;
   const open = s.book.studies.filter((st) => st && ["ready", "open"].includes(studyState(s, st.id)));
   if (!open.length) return null;
   return open.sort((a, b) => (studyState(s, b.id) === "ready") - (studyState(s, a.id) === "ready") || readiness(s, b) - readiness(s, a))[0];
@@ -688,7 +693,7 @@ function run(name, source) {
   } catch (e) {
     return { message: e.message, line: e instanceof CobolError ? e.line : 0, file: e.file };
   }
-  if (running[name] !== source) { edits++; if (state) state.edits = (state.edits ?? 0) + 1; }
+  if (running[name] !== source && source !== original[name]) { edits++; if (state) state.edits = (state.edits ?? 0) + 1; }
   running[name] = source;
   return null;
 }
